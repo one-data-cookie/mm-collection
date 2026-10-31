@@ -95,7 +95,13 @@ def _filter_groups(
         chips = []
         for value in options[name]:
             active = filters[name] == value
-            parameters = {"q": query, **filters, name: "" if active else value}
+            chip_filters = {**filters, name: "" if active else value}
+            # Clearing the last filter should not collapse the filter panel.
+            parameters = {
+                "q": query,
+                **chip_filters,
+                "filters": "" if any(chip_filters.values()) else "open",
+            }
             query_string = urlencode({k: v for k, v in parameters.items() if v})
             chips.append(
                 {
@@ -200,6 +206,7 @@ def create_app(db_path: Path | None = None) -> FastAPI:
                 "query": query,
                 "filters": filters,
                 "has_filters": any(filters.values()),
+                "keep_filters_open": request.query_params.get("filters") == "open",
                 "filter_groups": _filter_groups(
                     request, list_filter_options(target), query, filters
                 ),

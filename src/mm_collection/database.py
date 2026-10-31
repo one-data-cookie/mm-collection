@@ -159,7 +159,7 @@ def list_items(
     location: str | None = None,
     acquired_year: str | None = None,
 ) -> list[dict[str, object]]:
-    """Return matching items newest first, with each primary display photo."""
+    """Return matching items by acquired date, falling back to added, newest first."""
     search = (query or "").strip()
     conditions: list[str] = []
     parameters: list[str] = []
@@ -206,7 +206,10 @@ def list_items(
                 ON photos.item_id = items.id
                 AND photos.is_primary = 1
             {where}
-            ORDER BY items.added DESC, items.id DESC
+            ORDER BY
+                COALESCE(NULLIF(items.acquired, ''), substr(items.added, 1, 10)) DESC,
+                items.added DESC,
+                items.id DESC
             """,
             parameters,
         ).fetchall()

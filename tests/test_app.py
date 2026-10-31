@@ -152,7 +152,7 @@ def test_filter_chip_links_toggle_their_group_and_keep_the_rest(tmp_path):
         r'class="filter-chip" href="([^"]*)" aria-current="true">([^<]*)<', page.text
     )
     assert [(html.unescape(href), value) for href, value in active] == [
-        ("/?q=o", "Ceramics")
+        ("/?q=o&filters=open", "Ceramics")
     ]
     assert parse_qs(urlsplit(location_href).query) == {
         "q": ["o"],
@@ -164,14 +164,67 @@ def test_filter_chip_links_toggle_their_group_and_keep_the_rest(tmp_path):
     assert "1 object found" in followed.text
 
 
-def test_clearing_the_only_active_filter_links_to_the_plain_index(tmp_path):
+def test_clearing_the_last_filter_keeps_the_panel_open(tmp_path):
     app = create_app(tmp_path / "collection.sqlite")
     with TestClient(app) as client:
         _seed_filterable_items(client)
         page = client.get("/", params={"type": "Glass"})
+        cleared = client.get("/?filters=open")
+        two_filters = client.get("/", params={"type": "Glass", "acquired": "2024"})
 
-    assert 'class="filter-chip" href="/" aria-current="true">Glass<' in page.text
-    assert ">Clear all</a>" in page.text
+    assert (
+        'class="filter-chip" href="/?filters=open" aria-current="true">Glass<'
+        in page.text
+    )
+    assert '<a href="/">Clear all</a>' in page.text
+    assert '<details class="collection-filters" open>' in cleared.text
+    assert '<input type="hidden" name="filters" value="open">' in cleared.text
+    assert "Browse 4 objects" in cleared.text
+    assert 'aria-current="true"' not in re.sub(
+        r"<style>.*?</style>", "", cleared.text, flags=re.DOTALL
+    )
+    assert (
+        'class="filter-chip" href="/?acquired=2024" aria-current="true">Glass<'
+        in two_filters.text
+    )
+
+
+def test_collection_sorts_by_acquired_then_added(tmp_path):
+    database = tmp_path / "collection.sqlite"
+    app = create_app(database)
+    with TestClient(app) as client:
+        for title, acquired in (
+            ("Old purchase", "2020-01-01"),
+            ("Recent purchase", "2025-06-15"),
+            ("Unknown date, added 2023", ""),
+            ("Unknown date, added 2026", ""),
+            ("Same day as added", "2026-03-10"),
+        ):
+            assert client.post(
+                "/items/new",
+                data={"title": title, "acquired": acquired},
+                follow_redirects=False,
+            ).status_code == 303
+        with connect(database) as connection:
+            for title, added in (
+                ("Old purchase", "2026-09-01T10:00:00+00:00"),
+                ("Recent purchase", "2026-09-02T10:00:00+00:00"),
+                ("Unknown date, added 2023", "2023-04-04T10:00:00+00:00"),
+                ("Unknown date, added 2026", "2026-03-10T10:00:00+00:00"),
+                ("Same day as added", "2026-03-10T09:00:00+00:00"),
+            ):
+                connection.execute(
+                    "UPDATE items SET added = ? WHERE title = ?", (added, title)
+                )
+        page = client.get("/")
+
+    assert re.findall(r'<h2><a href="[^"]*">([^<]*)</a></h2>', page.text) == [
+        "Unknown date, added 2026",
+        "Same day as added",
+        "Recent purchase",
+        "Unknown date, added 2023",
+        "Old purchase",
+    ]
 
 
 def test_filters_collapse_unless_one_is_active(tmp_path):
