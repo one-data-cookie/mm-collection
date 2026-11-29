@@ -13,6 +13,11 @@ html {
   color-scheme: dark;
 }
 
+::selection {
+  color: #f7f5f0;
+  background-color: #5b6067;
+}
+
 body {
   min-width: 20rem;
   margin: 0;
@@ -884,19 +889,35 @@ small {
   position: absolute;
   top: 0.75rem;
   left: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  min-height: 2rem;
+  border: 1px solid rgb(0 0 0 / 35%);
   padding: 0.4rem 0.6rem;
-  color: #fff;
-  background: #17191b;
+  color: #000;
+  background: #fff;
   font-size: 0.7rem;
   font-weight: 750;
   letter-spacing: 0.07em;
+  line-height: 1.2;
   text-transform: uppercase;
 }
 
-.photo-editor form {
-  display: grid;
-  gap: 1rem;
-  padding: 1rem;
+.primary-badge--action {
+  border-color: rgb(255 255 255 / 35%);
+  color: #fff;
+  background: #000;
+  cursor: pointer;
+}
+
+.primary-badge--action:hover {
+  background: #27292b;
+}
+
+.primary-badge--action:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px #17191b;
 }
 
 .photo-actions {
@@ -904,6 +925,7 @@ small {
   flex-wrap: wrap;
   align-items: center;
   gap: 0.65rem 0.9rem;
+  padding: 1rem;
 }
 
 .photo-actions__links {

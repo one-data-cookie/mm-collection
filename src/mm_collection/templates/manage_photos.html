@@ -40,20 +40,27 @@
         <section class="photo-manager" aria-label="Existing photos">
           {% for photo in item.photos %}
             <article class="photo-editor">
-              <div class="photo-editor__preview">
-                <img
-                  src="{{ path_for(request, 'media', path='/' ~ photo.display_path) }}"
-                  alt="{{ item.title }}"
-                  loading="lazy"
-                >
-                {% if photo.is_primary %}<span class="primary-badge">Primary</span>{% endif %}
-              </div>
-
               <form method="post" action="{{ path_for(request, 'update_photo', item_id=item.id, photo_id=photo.id) }}">
-                <div class="photo-actions">
-                  {% if not photo.is_primary %}
-                    <button type="submit" name="action" value="primary">Make primary</button>
+                <div class="photo-editor__preview">
+                  <img
+                    src="{{ path_for(request, 'media', path='/' ~ photo.display_path) }}"
+                    alt="{{ item.title }}"
+                    loading="lazy"
+                  >
+                  {% if photo.is_primary %}
+                    <span class="primary-badge">Primary</span>
+                  {% else %}
+                    <button
+                      class="primary-badge primary-badge--action"
+                      type="submit"
+                      name="action"
+                      value="primary"
+                      aria-label="Promote to primary"
+                    >Promote</button>
                   {% endif %}
+                </div>
+
+                <div class="photo-actions">
                   <button type="submit" name="action" value="earlier" {% if loop.first or loop.previtem.is_primary %}disabled{% endif %}>Move earlier</button>
                   <button type="submit" name="action" value="later" {% if loop.last or photo.is_primary %}disabled{% endif %}>Move later</button>
                   <span class="photo-actions__links">
