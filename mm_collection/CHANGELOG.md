@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.1.16
+
+- Keep selected text readable with a grey highlight.
+- Put Background before Story in the add and edit forms to match the detail page.
+- Move Promote to the top-left corner of each non-primary photo, aligned with
+  the Primary badge and above the shared photo controls.
+- Keep the collection filters open when the last filter is cleared.
+- Sort the collection by acquisition date, using the date added for objects
+  with no acquisition date.
+- Shorten the collection subheading to “Stories gathered together.”
+
 ## 0.1.15
 
 - Filter the collection by type, location, and year acquired, alone or combined
